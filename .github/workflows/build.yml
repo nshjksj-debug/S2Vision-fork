@@ -30,8 +30,13 @@ jobs:
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           fi
 
+      - name: Clean Gradle cache
+        run: |
+          gradle clean || true
+          rm -rf ~/.gradle/caches/modules-2 || true
+
       - name: Build Debug APK
-        run: gradle app:assembleDebug --stacktrace
+        run: gradle app:assembleDebug --refresh-dependencies --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
