@@ -97,8 +97,9 @@ class MainActivity : Activity() {
     }
 
     private fun openAccessibility() {
-        val direct = Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
-            .setData(Uri.parse("package:$packageName"))
+        val intent = Intent("android.settings.ACCESSILITY_DETAILS_SETTINGS")
+            intent.data = Uri.parse("package:$packageName")
+            startActivity(intent)
         runCatching { startActivity(direct) }.onFailure {
             runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                 .onFailure { note("Нет экрана спец. возможностей") }
