@@ -49,13 +49,10 @@ class MainActivity : Activity() {
         ovlStatus = statusRow(col, "Overlay")
 
         col.addView(space(28))
-
         col.addView(button("1 · Разрешить оверлей") { openOverlay() })
         col.addView(button("2 · Включить Accessibility") { openAccessibility() })
-
         startBtn = button("3 · СТАРТ") { start() }
         col.addView(startBtn)
-
         col.addView(button("4 · СТОП") { stop() })
 
         log = TextView(this).apply {
@@ -68,9 +65,13 @@ class MainActivity : Activity() {
         setContentView(ScrollView(this).apply { addView(col) })
 
         if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+            requestPermissions(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                REQ_NOTIF
+            )
         }
     }
 
@@ -92,17 +93,20 @@ class MainActivity : Activity() {
     }
 
     private fun openOverlay() {
-        val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
-        runCatching { startActivity(i) }.onFailure { note("Нет экрана разрешений оверлея") }
+        val i = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:$packageName")
+        )
+        runCatching { startActivity(i) }.onFailure {
+            note("Нет экрана разрешений оверлея")
+        }
     }
 
     private fun openAccessibility() {
-        val intent = Intent("android.settings.ACCESSILITY_DETAILS_SETTINGS")
-            intent.data = Uri.parse("package:$packageName")
-            startActivity(intent)
-        runCatching { startActivity(direct) }.onFailure {
-            runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-                .onFailure { note("Нет экрана спец. возможностей") }
+        runCatching {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }.onFailure {
+            note("Нет экрана спец. возможностей")
         }
     }
 
@@ -136,7 +140,9 @@ class MainActivity : Activity() {
             .putExtra(OverlayService.EXTRA_RESULT_CODE, resultCode)
             .putExtra(OverlayService.EXTRA_DATA, data)
 
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i)
+        else startService(i)
+
         note("ESP запущен")
         moveTaskToBack(true)
     }
@@ -155,7 +161,11 @@ class MainActivity : Activity() {
             text = title
             setTextColor(Color.WHITE)
             textSize = 15f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            )
         })
         val value = TextView(this).apply {
             text = "нет"
@@ -177,9 +187,13 @@ class MainActivity : Activity() {
             ).apply { setMargins(0, 8, 0, 8) }
         }
 
-    private fun space(dp: Int): TextView = TextView(this).apply {
-        layoutParams = LinearLayout.LayoutParams(1, (dp * resources.displayMetrics.density).toInt())
-    }
+    private fun space(dp: Int): TextView =
+        TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                1,
+                (dp * resources.displayMetrics.density).toInt()
+            )
+        }
 
     private fun note(s: String) {
         log.text = s
